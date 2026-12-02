@@ -1,0 +1,36 @@
+name: Keepalive
+
+# Supabase pauses free projects after a week without database activity.
+# Once a day this calls the backend's health endpoint, which runs a real
+# query (SELECT 1) on the Supabase database, so the project stays active.
+# It also wakes the Fly.io machine if it was stopped while idle.
+
+on:
+  schedule:
+    - cron: "0 9 * * *"  # every day at 09:00 UTC (GitHub may start it a few minutes late)
+  workflow_dispatch:      # "Run workflow" button in the Actions tab, for a manual test
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping the health endpoint
+        env:
+          HEALTH_URL: https://research-hub-api.fly.dev/api/v1/health
+        run: |
+          # The first request may wake a stopped Fly machine, so allow a few slow attempts.
+          for attempt in 1 2 3 4 5; do
+            body=$(curl -sS --max-time 60 "$HEALTH_URL" || true)
+            echo "Attempt $attempt: $body"
+            if echo "$body" | grep -q '"db":"ok"'; then
+              echo "Backend and Supabase database are up."
+              exit 0
+            fi
+            sleep 20
+          done
+          # Fail the run, so GitHub emails you that the backend or the database is down.
+          echo "::error::Health check failed: the backend or the Supabase database did not answer with db=ok."
+          exit 1
