@@ -86,7 +86,8 @@ RULES = """Rules:
 - Every claim must list in "sources" the number(s) of the source(s) that state it.
 - Do not write citation markers like [1] inside "text"; use the "sources" field.
 - If the sources do not say something, leave it out instead of guessing.
-- Write in {lang}, in a neutral academic register, even if a source is in another language."""
+- Write in {lang}, in a neutral academic register, even if a source is in another language.
+- Use correct spelling with all accents and diacritics (e.g. "économie", not "economie"), even if the student typed the topic without them."""
 
 
 def summary_prompt(paper: Paper, lang: str) -> str:

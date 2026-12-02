@@ -1,5 +1,7 @@
 # Research Hub
 
+**Live:** https://research-hub-blond.vercel.app (API: https://research-hub-api.fly.dev/api/v1/health). The setup is described in [docs/deployment.md](docs/deployment.md).
+
 Search thesis and article platforms in one go (OpenAlex, Toubkal, and more to come), get the most relevant papers, and AI summaries with a citation after every claim. Built for students, Morocco first.
 
 Status: **MVP complete**. One search queries OpenAlex, Semantic Scholar, Toubkal, HAL and theses.fr in parallel, merges and ranks the results, and looks up legal free PDFs on Unpaywall. It has a Postgres cache, a French/English search page, Gemini summaries and syntheses with a citation after every claim, and a reading list saved in the browser that downloads as BibTeX. Arabic comes next.

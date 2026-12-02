@@ -7,8 +7,8 @@ primary_region = "fra"  # Frankfurt, same region as the Supabase database (eu-ce
   dockerfile = "Dockerfile"
 
 [env]
-  # Comma-separated. The Vercel domain is added once the frontend is deployed.
-  CORS_ORIGINS = "http://localhost:5173"
+  # Comma-separated: local dev + the Vercel production domains of the frontend.
+  CORS_ORIGINS = "http://localhost:5173,https://research-hub-blond.vercel.app,https://research-hub-khalilkassimis-projects.vercel.app,https://research-hub-git-main-khalilkassimis-projects.vercel.app"
 
 [http_service]
   internal_port = 8080
