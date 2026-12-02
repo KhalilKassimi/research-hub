@@ -14,6 +14,7 @@ export default defineConfig({
       registerType: 'autoUpdate', // a new deploy replaces the cached app on next launch
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon-180.png'],
       manifest: {
+        id: '/', // stable app identity, so Android keeps it as the same app across updates
         name: 'Research Hub',
         short_name: 'Research Hub',
         description: 'Trouvez les thèses et articles sur votre sujet de recherche, avec des résumés cités par l’IA.',
@@ -22,6 +23,7 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
+        categories: ['education', 'productivity'],
         background_color: '#f6f7fb',
         theme_color: '#3a3fd6',
         icons: [
