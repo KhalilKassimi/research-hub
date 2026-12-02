@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type RefObject } from 'react'
 import { ApiError, searchPapers, type SearchResponse } from './api'
 import { ResultItem } from './components/ResultItem'
+import { InstallHint } from './components/InstallHint'
 import { SavedList } from './components/SavedList'
 import { SynthesisPanel } from './components/SynthesisPanel'
 import { useSavedPapers } from './lib/saved'
@@ -92,7 +93,7 @@ export default function App() {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="bg-majorelle text-white">
-        <div className="mx-auto w-full max-w-3xl px-5 pt-5 pb-10 sm:px-8 sm:pb-14">
+        <div className="mx-auto w-full max-w-3xl px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-10 sm:px-8 sm:pb-14">
           <div className="flex items-center justify-between">
             <a href="/" className="flex items-center gap-2 text-[0.95rem] font-semibold tracking-tight">
               <img src="/favicon.svg" alt="" className="size-6 rounded-md ring-1 ring-white/30" />
@@ -177,7 +178,8 @@ export default function App() {
 
         {view === 'search' && state.kind === 'idle' && (
           <section className="pt-10">
-            <p className="text-slate">{t.tryOne}</p>
+            <InstallHint lang={lang} />
+            <p className="mt-6 text-slate first:mt-0">{t.tryOne}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               {t.examples.map((ex) => (
                 <button
@@ -222,7 +224,7 @@ export default function App() {
       </main>
 
       <footer className="border-t border-rule">
-        <p className="mx-auto max-w-3xl px-5 py-6 text-sm text-slate sm:px-8">{t.footer}</p>
+        <p className="mx-auto max-w-3xl px-5 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] text-sm text-slate sm:px-8">{t.footer}</p>
       </footer>
     </div>
   )
