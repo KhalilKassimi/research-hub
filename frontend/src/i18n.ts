@@ -55,6 +55,17 @@ const fr = {
     network: 'Le serveur est injoignable. Vérifiez qu’il tourne, puis réessayez.',
   },
   citationLabel: (n: string) => `Source ${n}`,
+  save: 'Sauvegarder',
+  saved: 'Sauvegardé',
+  myList: 'Ma liste',
+  myListCount: (n: number) => `Ma liste, ${n} article${n > 1 ? 's' : ''}`,
+  backToSearch: 'Retour à la recherche',
+  listTitle: 'Ma liste de lecture',
+  listIntro: 'Les articles sauvegardés restent dans ce navigateur, sans compte. Téléchargez-les au format BibTeX pour Zotero, Mendeley ou LaTeX.',
+  listEmpty: 'Votre liste est vide. Lancez une recherche, puis cliquez sur « Sauvegarder » sous un article.',
+  downloadBib: (n: number) => `Télécharger en BibTeX (${n})`,
+  remove: 'Retirer',
+  removeLabel: (title: string) => `Retirer « ${title} » de la liste`,
 }
 
 const en: typeof fr = {
@@ -111,6 +122,17 @@ const en: typeof fr = {
     network: 'The server can’t be reached. Check that it is running, then try again.',
   },
   citationLabel: (n: string) => `Source ${n}`,
+  save: 'Save',
+  saved: 'Saved',
+  myList: 'My list',
+  myListCount: (n: number) => `My list, ${n} paper${n > 1 ? 's' : ''}`,
+  backToSearch: 'Back to search',
+  listTitle: 'My reading list',
+  listIntro: 'Saved papers stay in this browser, no account needed. Download them as BibTeX for Zotero, Mendeley or LaTeX.',
+  listEmpty: 'Your list is empty. Run a search, then click “Save” under a paper.',
+  downloadBib: (n: number) => `Download as BibTeX (${n})`,
+  remove: 'Remove',
+  removeLabel: (title: string) => `Remove “${title}” from the list`,
 }
 
 export const strings: Record<UiLang, typeof fr> = { fr, en }

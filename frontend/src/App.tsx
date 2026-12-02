@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type RefObject } from 'react'
 import { ApiError, searchPapers, type SearchResponse } from './api'
 import { ResultItem } from './components/ResultItem'
+import { SavedList } from './components/SavedList'
 import { SynthesisPanel } from './components/SynthesisPanel'
+import { useSavedPapers } from './lib/saved'
 import { ACTIVE_SOURCES, sourceName, strings, type UiLang } from './i18n'
 
 type State =
@@ -23,6 +25,8 @@ export default function App() {
   const [lang, setLang] = useState<UiLang>(initialLang)
   const [input, setInput] = useState(queryFromUrl)
   const [state, setState] = useState<State>({ kind: 'idle' })
+  const [view, setView] = useState<'search' | 'list'>('search')
+  const { saved } = useSavedPapers()
   const abortRef = useRef<AbortController | null>(null)
   const resultsRef = useRef<HTMLHeadingElement>(null)
   const t = strings[lang]
@@ -71,6 +75,7 @@ export default function App() {
     const query = q.trim()
     if (query.length < 2) return
     setInput(query)
+    setView('search')
     const url = new URL(window.location.href)
     url.searchParams.set('q', query)
     window.history.pushState(null, '', url)
@@ -93,6 +98,17 @@ export default function App() {
               <img src="/favicon.svg" alt="" className="size-6 rounded-md ring-1 ring-white/30" />
               {t.brand}
             </a>
+            <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setView(view === 'list' ? 'search' : 'list')}
+              aria-pressed={view === 'list'}
+              aria-label={t.myListCount(saved.length)}
+              className="flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium text-white ring-1 ring-white/35 hover:bg-white/10 aria-pressed:bg-white aria-pressed:text-majorelle-deep"
+            >
+              {t.myList}
+              <span className="min-w-5 rounded-full bg-saffron px-1.5 text-center text-xs font-semibold text-ink tabular-nums">{saved.length}</span>
+            </button>
             <button
               type="button"
               onClick={() => setLang(lang === 'fr' ? 'en' : 'fr')}
@@ -101,6 +117,7 @@ export default function App() {
             >
               {t.langSwitch}
             </button>
+            </div>
           </div>
 
           <h1 className="mt-10 max-w-[20ch] font-serif text-[2.35rem] leading-[1.08] font-normal tracking-[-0.01em] text-balance sm:mt-14 sm:text-[3.4rem]">
@@ -156,7 +173,9 @@ export default function App() {
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-5 pb-16 sm:px-8" aria-live="polite" aria-busy={loading}>
-        {state.kind === 'idle' && (
+        {view === 'list' && <SavedList lang={lang} onBack={() => setView('search')} />}
+
+        {view === 'search' && state.kind === 'idle' && (
           <section className="pt-10">
             <p className="text-slate">{t.tryOne}</p>
             <div className="mt-3 flex flex-wrap gap-2">
@@ -174,7 +193,7 @@ export default function App() {
           </section>
         )}
 
-        {loading && (
+        {view === 'search' && loading && (
           <ol className="pt-6" aria-hidden="true">
             {[0, 1, 2].map((i) => (
               <li key={i} className="grid grid-cols-[2.25rem_1fr] gap-x-3 border-t border-rule py-6 sm:grid-cols-[3rem_1fr] sm:gap-x-4">
@@ -190,7 +209,7 @@ export default function App() {
           </ol>
         )}
 
-        {state.kind === 'error' && (
+        {view === 'search' && state.kind === 'error' && (
           <div className="mt-10 rounded-lg border border-alert/30 bg-white p-5">
             <p className="text-ink">{state.reason === 'network' ? t.backendDown : t.httpError}</p>
             <button type="button" onClick={() => void run(state.query)} className="mt-3 font-semibold text-majorelle hover:text-majorelle-deep">
@@ -199,7 +218,7 @@ export default function App() {
           </div>
         )}
 
-        {state.kind === 'done' && <Results data={state.data} lang={lang} headingRef={resultsRef} />}
+        {view === 'search' && state.kind === 'done' && <Results data={state.data} lang={lang} headingRef={resultsRef} />}
       </main>
 
       <footer className="border-t border-rule">

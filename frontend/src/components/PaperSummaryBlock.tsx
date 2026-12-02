@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { aiErrorCode, summarizePaper, type AiErrorCode, type Paper, type PaperSummary } from '../api'
 import { strings, type UiLang } from '../i18n'
 import { CitedText } from './CitedText'
@@ -9,7 +9,7 @@ type State =
   | { kind: 'done'; data: PaperSummary; open: boolean }
   | { kind: 'error'; code: AiErrorCode }
 
-export function PaperSummaryBlock({ paper, lang }: { paper: Paper; lang: UiLang }) {
+export function PaperSummaryBlock({ paper, lang, children }: { paper: Paper; lang: UiLang; children?: ReactNode }) {
   const t = strings[lang]
   const [state, setState] = useState<State>({ kind: 'idle' })
   const panelId = `sum-${paper.id}`
@@ -36,16 +36,19 @@ export function PaperSummaryBlock({ paper, lang }: { paper: Paper; lang: UiLang 
 
   return (
     <div className="mt-4">
-      <button
-        type="button"
-        onClick={onClick}
-        disabled={state.kind === 'loading'}
-        aria-expanded={state.kind === 'done' ? open : undefined}
-        aria-controls={state.kind === 'done' ? panelId : undefined}
-        className="rounded-lg border border-majorelle/40 px-3.5 py-1.5 text-sm font-semibold text-majorelle hover:border-majorelle hover:bg-majorelle/5 disabled:cursor-wait disabled:opacity-70"
-      >
-        {state.kind === 'loading' ? t.summarizing : open ? t.hideSummary : t.summarize}
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={onClick}
+          disabled={state.kind === 'loading'}
+          aria-expanded={state.kind === 'done' ? open : undefined}
+          aria-controls={state.kind === 'done' ? panelId : undefined}
+          className="rounded-lg border border-majorelle/40 px-3.5 py-1.5 text-sm font-semibold text-majorelle hover:border-majorelle hover:bg-majorelle/5 disabled:cursor-wait disabled:opacity-70"
+        >
+          {state.kind === 'loading' ? t.summarizing : open ? t.hideSummary : t.summarize}
+        </button>
+        {children}
+      </div>
 
       {state.kind === 'error' && (
         <p role="alert" className="mt-2 text-sm text-alert">

@@ -2,7 +2,7 @@
 
 Search thesis and article platforms in one go (OpenAlex, Toubkal, and more to come), get the most relevant papers, and AI summaries with a citation after every claim. Built for students, Morocco first.
 
-Status: **MVP step 3**. Search across OpenAlex and Toubkal works end to end, with a Postgres cache, a French/English search page, and Gemini summaries and syntheses with a citation after every claim. The saved reading list and BibTeX export come next.
+Status: **MVP complete (steps 1–4)**. Search across OpenAlex and Toubkal works end to end, with a Postgres cache, a French/English search page, Gemini summaries and syntheses with a citation after every claim, and a reading list saved in the browser that downloads as BibTeX. More sources (Semantic Scholar, HAL, theses.fr, Unpaywall) and Arabic come next.
 
 AI output is grounded: the model only sees titles and abstracts, must attach source numbers to every claim, and the server drops any claim without a valid source and renders the citations itself. Papers without an abstract are never sent to the model. The full spec is in [docs/prompt.md](docs/prompt.md).
 
@@ -39,5 +39,6 @@ For production builds, set `VITE_API_URL` to the backend's public URL. It's not 
 ## Tests
 
 ```bash
-cd backend && pytest -q
+cd backend && pytest -q      # merge/dedupe, source parsers, citation check
+cd frontend && npm test      # BibTeX export
 ```

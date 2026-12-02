@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Paper } from '../api'
 import { sourceName, strings, type UiLang } from '../i18n'
+import { useSavedPapers } from '../lib/saved'
 import { PaperSummaryBlock } from './PaperSummaryBlock'
 
 const ABSTRACT_PREVIEW = 320
@@ -14,6 +15,8 @@ function formatAuthors(authors: string[], t: (typeof strings)['fr']): string {
 export function ResultItem({ paper, rank, lang }: { paper: Paper; rank: number; lang: UiLang }) {
   const t = strings[lang]
   const [expanded, setExpanded] = useState(false)
+  const { isSaved, toggle } = useSavedPapers()
+  const saved = isSaved(paper.id)
   const abstract = paper.abstract ?? ''
   const isLong = abstract.length > ABSTRACT_PREVIEW
   const shown = expanded || !isLong ? abstract : `${abstract.slice(0, ABSTRACT_PREVIEW).trimEnd()}…`
@@ -83,7 +86,18 @@ export function ResultItem({ paper, rank, lang }: { paper: Paper; rank: number; 
           {paper.doi && <span className="font-normal text-slate">DOI {paper.doi}</span>}
         </div>
 
-        <PaperSummaryBlock paper={paper} lang={lang} />
+        <PaperSummaryBlock paper={paper} lang={lang}>
+          <button
+            type="button"
+            onClick={() => toggle(paper)}
+            aria-pressed={saved}
+            className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold ${
+              saved ? 'bg-saffron-soft text-[#6b4708] ring-1 ring-saffron hover:bg-saffron/40' : 'text-slate ring-1 ring-rule hover:text-ink hover:ring-slate/50'
+            }`}
+          >
+            {saved ? `✓ ${t.saved}` : t.save}
+          </button>
+        </PaperSummaryBlock>
       </article>
     </li>
   )
