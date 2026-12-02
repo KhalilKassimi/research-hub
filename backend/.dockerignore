@@ -1,0 +1,11 @@
+# Never send secrets or local state to the image builder.
+.env
+.env.*
+!.env.example
+*.bak
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
