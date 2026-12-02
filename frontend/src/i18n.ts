@@ -35,6 +35,26 @@ const fr = {
   footer: 'Chaque résultat vient directement d’une bibliothèque publique, avec son lien d’origine.',
   langSwitch: 'English',
   langSwitchLabel: 'Switch to English',
+  summarize: 'Résumer avec l’IA',
+  summarizing: 'Résumé en cours…',
+  hideSummary: 'Masquer le résumé',
+  summaryTitle: 'Résumé par l’IA',
+  synthesize: (n: number) => `Synthèse des ${n} premiers articles`,
+  synthesizing: 'Synthèse en cours…',
+  synthesisTitle: 'Synthèse par l’IA',
+  synthesisSources: 'Sources citées',
+  synthesisExcluded: (n: number) =>
+    `${n} article${n > 1 ? 's' : ''} sans résumé ${n > 1 ? 'ont été laissés' : 'a été laissé'} de côté.`,
+  synthesisUnavailable: 'Il faut au moins deux articles avec un résumé pour faire une synthèse.',
+  aiNote: 'Rédigé par l’IA à partir des résumés des articles uniquement. Vérifiez dans le texte original avant de citer.',
+  aiErrors: {
+    quota: 'La limite quotidienne de l’IA est atteinte. Réessayez demain.',
+    ai_error: 'L’IA n’a pas produit de résumé fiable. Réessayez.',
+    not_configured: 'L’IA n’est pas configurée sur le serveur (clé GEMINI_API_KEY manquante).',
+    not_enough_sources: 'Il faut au moins deux articles avec un résumé pour faire une synthèse.',
+    network: 'Le serveur est injoignable. Vérifiez qu’il tourne, puis réessayez.',
+  },
+  citationLabel: (n: string) => `Source ${n}`,
 }
 
 const en: typeof fr = {
@@ -72,6 +92,25 @@ const en: typeof fr = {
   footer: 'Every result comes straight from a public library, with its original link.',
   langSwitch: 'Français',
   langSwitchLabel: 'Passer en français',
+  summarize: 'Summarize with AI',
+  summarizing: 'Summarizing…',
+  hideSummary: 'Hide summary',
+  summaryTitle: 'AI summary',
+  synthesize: (n: number) => `Synthesize the top ${n} papers`,
+  synthesizing: 'Synthesizing…',
+  synthesisTitle: 'AI synthesis',
+  synthesisSources: 'Sources cited',
+  synthesisExcluded: (n: number) => `${n} paper${n > 1 ? 's' : ''} without an abstract ${n > 1 ? 'were' : 'was'} left out.`,
+  synthesisUnavailable: 'A synthesis needs at least two papers with an abstract.',
+  aiNote: 'Written by AI from the papers’ abstracts only. Check the original text before citing.',
+  aiErrors: {
+    quota: 'The daily AI limit is reached. Try again tomorrow.',
+    ai_error: 'The AI did not produce a reliable summary. Try again.',
+    not_configured: 'AI is not configured on the server (GEMINI_API_KEY is missing).',
+    not_enough_sources: 'A synthesis needs at least two papers with an abstract.',
+    network: 'The server can’t be reached. Check that it is running, then try again.',
+  },
+  citationLabel: (n: string) => `Source ${n}`,
 }
 
 export const strings: Record<UiLang, typeof fr> = { fr, en }

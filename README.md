@@ -2,7 +2,9 @@
 
 Search thesis and article platforms in one go (OpenAlex, Toubkal, and more to come), get the most relevant papers, and AI summaries with a citation after every claim. Built for students, Morocco first.
 
-Status: **MVP step 2**. Search across OpenAlex and Toubkal works end to end, with a Postgres cache and a French/English search page. Summaries and BibTeX export come next. The full spec is in [docs/prompt.md](docs/prompt.md).
+Status: **MVP step 3**. Search across OpenAlex and Toubkal works end to end, with a Postgres cache, a French/English search page, and Gemini summaries and syntheses with a citation after every claim. The saved reading list and BibTeX export come next.
+
+AI output is grounded: the model only sees titles and abstracts, must attach source numbers to every claim, and the server drops any claim without a valid source and renders the citations itself. Papers without an abstract are never sent to the model. The full spec is in [docs/prompt.md](docs/prompt.md).
 
 ## Run the backend locally
 
@@ -17,6 +19,8 @@ uvicorn app.main:app --reload --port 8000
 
 - `GET /api/v1/health` returns `{status, db}`
 - `GET /api/v1/search?q=gestion de l'eau&lang=fr` returns `{results, sources_status}`
+- `POST /api/v1/summarize {paper_ids, lang}` returns `{summaries: [{paper_id, summary, language, status, references}]}` (cached 30 days)
+- `POST /api/v1/synthesize {paper_ids, lang, query}` returns `{synthesis, citations, excluded}`
 
 Use Supabase's **Session pooler** connection string for `SUPABASE_DB_URL`. The direct `db.<ref>.supabase.co` host is IPv6-only.
 

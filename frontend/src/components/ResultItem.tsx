@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { Paper } from '../api'
 import { sourceName, strings, type UiLang } from '../i18n'
+import { PaperSummaryBlock } from './PaperSummaryBlock'
 
 const ABSTRACT_PREVIEW = 320
 
@@ -19,7 +20,7 @@ export function ResultItem({ paper, rank, lang }: { paper: Paper; rank: number; 
   const abstractId = `abs-${rank}`
 
   return (
-    <li className="grid grid-cols-[2.25rem_1fr] gap-x-3 border-t border-rule py-6 sm:grid-cols-[3rem_1fr] sm:gap-x-4">
+    <li id={`result-${rank}`} className="grid scroll-mt-4 grid-cols-[2.25rem_1fr] gap-x-3 border-t border-rule py-6 target:bg-majorelle/5 sm:grid-cols-[3rem_1fr] sm:gap-x-4">
       <span aria-hidden="true" className="pt-0.5 text-right font-serif text-2xl leading-none text-majorelle/50 tabular-nums sm:text-3xl">
         {rank}
       </span>
@@ -81,6 +82,8 @@ export function ResultItem({ paper, rank, lang }: { paper: Paper; rank: number; 
           )}
           {paper.doi && <span className="font-normal text-slate">DOI {paper.doi}</span>}
         </div>
+
+        <PaperSummaryBlock paper={paper} lang={lang} />
       </article>
     </li>
   )

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type RefObject } from 'react'
 import { ApiError, searchPapers, type SearchResponse } from './api'
 import { ResultItem } from './components/ResultItem'
+import { SynthesisPanel } from './components/SynthesisPanel'
 import { ACTIVE_SOURCES, sourceName, strings, type UiLang } from './i18n'
 
 type State =
@@ -239,6 +240,10 @@ function Results({
       )}
 
       {data.results.length === 0 && !allFailed && <p className="mt-3 text-slate">{t.noResultsHelp}</p>}
+
+      {data.results.length > 0 && (
+        <SynthesisPanel key={`${data.query}|${lang}`} papers={data.results} query={data.query} lang={lang} />
+      )}
 
       <ol className="mt-6">
         {data.results.map((p, i) => (

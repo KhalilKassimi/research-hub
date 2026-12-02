@@ -30,6 +30,52 @@ class SearchResponse(BaseModel):
     cached: bool = False
 
 
+Lang = Literal["fr", "ar", "en"]
+
+
+class Reference(BaseModel):
+    n: int
+    paper_id: str
+    title: str
+    url: Optional[str] = None
+    year: Optional[int] = None
+    authors: List[str] = Field(default_factory=list)
+
+
+class SummarizeRequest(BaseModel):
+    paper_ids: List[str] = Field(..., min_length=1, max_length=10)
+    lang: Lang = "fr"
+
+
+class PaperSummary(BaseModel):
+    paper_id: str
+    summary: Optional[str]
+    language: str
+    # Extra (non-breaking) fields for the UI.
+    status: Literal["ok", "no_abstract", "not_found", "failed"] = "ok"
+    references: List[Reference] = Field(default_factory=list)
+    cached: bool = False
+    error: Optional[str] = None
+
+
+class SummarizeResponse(BaseModel):
+    summaries: List[PaperSummary]
+
+
+class SynthesizeRequest(BaseModel):
+    paper_ids: List[str] = Field(..., min_length=2, max_length=10)
+    lang: Lang = "fr"
+    query: Optional[str] = Field(default=None, max_length=300)
+
+
+class SynthesizeResponse(BaseModel):
+    synthesis: str
+    citations: List[Reference]
+    language: str
+    # Papers left out because they have no abstract (or were not found).
+    excluded: List[str] = Field(default_factory=list)
+
+
 class HealthResponse(BaseModel):
     status: str
     db: Literal["ok", "down"]
