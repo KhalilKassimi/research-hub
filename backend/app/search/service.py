@@ -17,14 +17,18 @@ from app.models import PaperRow, SearchResultRow, SearchRow
 from app.schemas import Paper, SearchResponse
 from app.search.merge import merge_and_rank
 from app.search.normalize import normalize_title
+from app.sources import unpaywall
 from app.sources.base import Source
+from app.sources.hal import Hal
 from app.sources.openalex import OpenAlex
+from app.sources.semantic_scholar import SemanticScholar
+from app.sources.thesesfr import ThesesFr
 from app.sources.toubkal import Toubkal
 
 log = logging.getLogger("search")
 
 # Order matters only for display of sources_status.
-SOURCES: List[Source] = [OpenAlex(), Toubkal()]
+SOURCES: List[Source] = [OpenAlex(), SemanticScholar(), Toubkal(), Hal(), ThesesFr()]
 
 # Papers seen in this process, so /summarize works even without a database.
 PAPER_MEMORY: Dict[str, Paper] = {}
@@ -59,6 +63,14 @@ async def fan_out(query: str, lang: str) -> SearchResponse:
             status[name] = "ok"
             per_source[name] = papers
     results = merge_and_rank(query, per_source, limit=settings.max_results)
+    # Legal open-access PDFs for results that have a DOI but no PDF link yet.
+    try:
+        up = await unpaywall.enrich(results)
+    except Exception as exc:  # enrichment must never break a search
+        log.warning("unpaywall enrichment failed: %s", exc)
+        up = "failed"
+    if up:
+        status["unpaywall"] = up
     return SearchResponse(query=query, lang=lang, results=results, sources_status=status, sources_errors=errors)
 
 

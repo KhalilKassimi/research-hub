@@ -2,7 +2,9 @@
 
 Search thesis and article platforms in one go (OpenAlex, Toubkal, and more to come), get the most relevant papers, and AI summaries with a citation after every claim. Built for students, Morocco first.
 
-Status: **MVP complete (steps 1–4)**. Search across OpenAlex and Toubkal works end to end, with a Postgres cache, a French/English search page, Gemini summaries and syntheses with a citation after every claim, and a reading list saved in the browser that downloads as BibTeX. More sources (Semantic Scholar, HAL, theses.fr, Unpaywall) and Arabic come next.
+Status: **MVP complete**. One search queries OpenAlex, Semantic Scholar, Toubkal, HAL and theses.fr in parallel, merges and ranks the results, and looks up legal free PDFs on Unpaywall. It has a Postgres cache, a French/English search page, Gemini summaries and syntheses with a citation after every claim, and a reading list saved in the browser that downloads as BibTeX. Arabic comes next.
+
+Semantic Scholar's keyless pool is often saturated (HTTP 429). Set a free `SEMANTIC_SCHOLAR_API_KEY` to use it reliably. Without one, the search just continues with the other sources.
 
 AI output is grounded: the model only sees titles and abstracts, must attach source numbers to every claim, and the server drops any claim without a valid source and renders the citations itself. Papers without an abstract are never sent to the model. The full spec is in [docs/prompt.md](docs/prompt.md).
 

@@ -146,9 +146,10 @@ export const SOURCE_NAMES: Record<string, string> = {
   thesesfr: 'theses.fr',
   crossref: 'Crossref',
   core: 'CORE',
+  unpaywall: 'Unpaywall',
 }
 
 // Sources the backend queries today; shown before the first search.
-export const ACTIVE_SOURCES = ['openalex', 'toubkal']
+export const ACTIVE_SOURCES = ['openalex', 'semantic_scholar', 'toubkal', 'hal', 'thesesfr']
 
 export const sourceName = (id: string) => SOURCE_NAMES[id] ?? id

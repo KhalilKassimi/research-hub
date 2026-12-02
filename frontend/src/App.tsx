@@ -238,10 +238,10 @@ function Results({
   headingRef: RefObject<HTMLHeadingElement | null>
 }) {
   const t = strings[lang]
-  const failed = Object.entries(data.sources_status)
-    .filter(([, s]) => s === 'failed')
-    .map(([id]) => sourceName(id))
-  const allFailed = failed.length > 0 && failed.length === Object.keys(data.sources_status).length
+  // Only libraries count here: Unpaywall just adds PDF links and is not a result source.
+  const libraries = Object.entries(data.sources_status).filter(([id]) => id !== 'unpaywall')
+  const failed = libraries.filter(([, s]) => s === 'failed').map(([id]) => sourceName(id))
+  const allFailed = failed.length > 0 && failed.length === libraries.length
 
   return (
     <section className="pt-8">

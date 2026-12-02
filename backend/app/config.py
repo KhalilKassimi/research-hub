@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-3.5-flash-lite"
     core_api_key: str = ""
     openalex_api_key: str = ""
+    semantic_scholar_api_key: str = ""
     contact_email: str = ""
     supabase_db_url: str = ""
     supabase_url: str = ""
