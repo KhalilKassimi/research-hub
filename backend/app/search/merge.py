@@ -4,7 +4,7 @@ import datetime as dt
 from typing import Dict, List, Optional, Sequence
 
 from app.schemas import Paper
-from app.search.normalize import normalize_doi, normalize_title, tokens
+from app.search.normalize import normalize_doi, normalize_title, stems
 
 
 def _richness(p: Paper) -> int:
@@ -63,23 +63,47 @@ def dedupe(papers: Sequence[Paper]) -> List[Paper]:
 
 
 def relevance(query: str, p: Paper) -> float:
-    q = set(tokens(query))
+    """Share of the query's words found in the title (weighted most) and the abstract."""
+    q = set(stems(query))
     if not q:
         return 0.0
-    title_hit = len(q & set(tokens(p.title))) / len(q)
-    abs_hit = len(q & set(tokens(p.abstract or ""))) / len(q)
+    title_hit = len(q & set(stems(p.title))) / len(q)
+    abs_hit = len(q & set(stems(p.abstract or ""))) / len(q)
     return 0.7 * title_hit + 0.3 * abs_hit
+
+
+def phrase_match(query: str, title: str) -> float:
+    """Longest run of the query's words appearing together and in order in the title,
+    as a share of the query (0 below two words). Separates "gestion de l'eau au Maroc"
+    from a title that merely contains "gestion", "eau" and "Maroc" far apart."""
+    q, t = stems(query), stems(title)
+    if len(q) < 2 or not t:
+        return 0.0
+    best = 0
+    for i in range(len(t)):
+        for j in range(len(q)):
+            k = 0
+            while i + k < len(t) and j + k < len(q) and t[i + k] == q[j + k]:
+                k += 1
+            best = max(best, k)
+    return best / len(q) if best >= 2 else 0.0
+
+
+# Relevance dominates. Recency and open access only break near-ties: older foundational
+# theses matter for a mémoire, and Toubkal theses have full text on Toubkal itself even
+# though we don't link the PDF directly, so a big PDF bonus would bury Moroccan theses.
+W_RELEVANCE, W_PHRASE, W_POSITION, W_RECENCY, W_OA, W_MULTI = 0.60, 0.15, 0.15, 0.05, 0.03, 0.02
 
 
 def score(query: str, p: Paper, position_score: float, now_year: Optional[int] = None) -> float:
     now_year = now_year or dt.date.today().year
     recency = 0.0
     if p.year:
-        recency = max(0.0, 1.0 - max(0, now_year - p.year) / 15.0)
+        recency = max(0.0, 1.0 - max(0, now_year - p.year) / 20.0)
     oa = 1.0 if p.oa_pdf_url else 0.0
     multi = min(len(p.also_in), 2) / 2
-    return (0.55 * relevance(query, p) + 0.15 * position_score + 0.15 * recency
-            + 0.10 * oa + 0.05 * multi)
+    return (W_RELEVANCE * relevance(query, p) + W_PHRASE * phrase_match(query, p.title)
+            + W_POSITION * position_score + W_RECENCY * recency + W_OA * oa + W_MULTI * multi)
 
 
 def _key(p: Paper) -> List[str]:

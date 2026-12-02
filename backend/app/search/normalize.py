@@ -28,3 +28,14 @@ def normalize_title(title: str) -> str:
 
 def tokens(text: str) -> List[str]:
     return [t for t in normalize_title(text).split() if len(t) > 1 and t not in STOPWORDS]
+
+
+def stem(token: str) -> str:
+    """Very light plural folding shared by FR and EN: énergies/énergie, eaux/eau, systems/system."""
+    if len(token) > 3 and token[-1] in "sx" and not token.endswith("ss"):
+        return token[:-1]
+    return token
+
+
+def stems(text: str) -> List[str]:
+    return [stem(t) for t in tokens(text)]

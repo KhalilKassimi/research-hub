@@ -34,8 +34,13 @@ SOURCES: List[Source] = [OpenAlex(), SemanticScholar(), Toubkal(), Hal(), Theses
 PAPER_MEMORY: Dict[str, Paper] = {}
 
 
+# Bump when sources or ranking change, so cached searches made with the old logic are ignored
+# (they simply expire) instead of being served for up to 24h.
+CACHE_VERSION = "v2"
+
+
 def query_hash(query: str, lang: str) -> str:
-    return hashlib.sha256(f"{lang}|{normalize_title(query)}".encode("utf-8")).hexdigest()
+    return hashlib.sha256(f"{CACHE_VERSION}|{lang}|{normalize_title(query)}".encode("utf-8")).hexdigest()
 
 
 async def _run_source(src: Source, client: httpx.AsyncClient, query: str, lang: str) -> Tuple[str, Optional[List[Paper]], str]:
