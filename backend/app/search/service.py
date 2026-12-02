@@ -8,7 +8,7 @@ import uuid
 from typing import Dict, List, Optional, Tuple
 
 import httpx
-from sqlalchemy import func, select
+from sqlalchemy import func, insert, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -97,8 +97,13 @@ async def _store(session: AsyncSession, qh: str, resp: SearchResponse) -> None:
     search = SearchRow(id=uuid.uuid4(), query=resp.query, lang=resp.lang, query_hash=qh,
                        sources_status=resp.sources_status)
     session.add(search)
-    session.add_all([SearchResultRow(search_id=search.id, paper_id=p.id, rank=i)
-                     for i, p in enumerate(resp.results)])
+    # Flush the parent row first: without an ORM relationship, SQLAlchemy does
+    # not order these inserts and the FK on search_results can fail.
+    await session.flush()
+    if resp.results:
+        await session.execute(insert(SearchResultRow), [
+            {"search_id": search.id, "paper_id": p.id, "rank": i} for i, p in enumerate(resp.results)
+        ])
     await session.commit()
 
 
